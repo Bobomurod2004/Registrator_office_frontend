@@ -1783,5 +1783,146 @@ Foydalanuvchi: korrupsiya xodimida 71-bandda qilingan statik "Korrupsiyaga qarsh
 
 ---
 
+## 2026-12-18
+
+### 92. Rahbariyat murojaatlari sahifasi qayta loyihalandi: kelib tushgan murojaatlar, "keyingi qadam", yozishma
+Foydalanuvchi: sahifa "o'ta noqulay va tushunarsiz", murojaatni qabul qilish va tashkil etishni to'g'rilash kerak. Avval dizayn canvas'ida chizildi ([Rahbariyat murojaatlari — yangi UI/UX](https://claude.ai/artifact/RXzmtbqSRvcCDQ5gE3xnF3)). Foydalanuvchi izohlari bo'yicha murojaat matni kattaroq qilindi, murojaatchi ma'lumotlari to'liq chiqariladigan bo'ldi va chapdagi navbatlar ustuni bitta "Kelib tushgan murojaatlar" paneliga almashtirildi. Tasdiqlangach kodga o'tkazildi.
+
+**Backend kodidan tasdiqlangan qoidalar (`Reistrator office/appeals`):**
+- `PATCH /appeals/{id}/` ga `response` yuborilsa va `status` berilmasa, holat o'zi `answered` bo'ladi.
+- `assigned_to` faqat shu rahbarning mas'uli yoki SuperAdmin bo'lishi mumkin.
+- PATCH javobida to'liq tafsilot qaytadi.
+- `search` faqat `tracking_code` bo'yicha ishlaydi.
+- `notes` jurnalida `note`, `status_change`, `assignment` (`new_value` = foydalanuvchi ID) va `response` turlari bor.
+- `/appeals/stats/` dagi `by_status` foydalanuvchiga ko'rinadigan murojaatlar bo'yicha hisoblanadi.
+
+**Nima o'zgardi:**
+- **Ro'yxat** ([`src/views/leadership-appeals.vue`](src/views/leadership-appeals.vue)):
+  - 4 ta holat tabi: Yangi, Ishda, Javob berilgan, Yopilgan. Sonlar `stats` dan olinadi. "Faqat menga" yoqilganda sonlar mos kelmagani uchun yashiriladi. Sahifa "Yangi" tabida ochiladi.
+  - Kod bo'yicha qidiruv, murojaatchi turi va (rahbar 1 tadan ko'p bo'lsa) rahbar filtri, "Faqat menga biriktirilganlar".
+  - Soddalashtirilgan kartalar: avatar, mavzu, ism, vaqt, kimga, fayllar, mas'ul.
+  - Murojaat holati o'zgarib joriy tabdan chiqsa, "RM-… «Ishda» bo'limiga o'tdi" xabari chiqadi.
+- **Tafsilot** ([`src/components/leadership/LeadershipAppealDetail.vue`](src/components/leadership/LeadershipAppealDetail.vue), qayta yozildi):
+  - 4 bosqich: qabul, ko'rib chiqish, javob, yopish.
+  - "Keyingi qadam" paneli, har holatda bitta asosiy amal:
+    - Yangi: "Qabul qilish va o'zimga olish" (`{status: in_review, assigned_to: me}`) yoki "Boshqa xodimga biriktirish".
+    - Ishda: "Javob yozishga o'tish".
+    - Javob berilgan: "Murojaatni yopish".
+    - Yopilgan: "Qayta ochish".
+  - Yozishma bitta vaqt chizig'ida ko'rinadi: murojaat matni (16px, alohida karta), hodisalar, ichki izohlar va javoblar. Javob fayllari 10 daqiqa ichidagi javobga qo'shiladi.
+  - Javob oynasi ikki tabli ("Murojaatchiga javob" / "Ichki izoh"). Yuborishdan oldin murojaatchi botda nimani ko'rishi oldindan ko'rsatiladi.
+  - Yangi murojaatga to'g'ridan-to'g'ri javob yozish mumkin: "Qabul qilish va javob yuborish" (`response` + `assigned_to: me`).
+  - O'ng ustun: murojaatchi (backend asosiy ma'lumotlari + HEMIS'dan to'liq ma'lumot, `searchStudents` / `searchHemisEmployees` orqali `hemis_id` aniq mos kelsa; takroriy maydonlar ko'rsatilmaydi), mas'ul xodim ("O'zgartirish"), kimga yo'llangan.
+  - O'zini biriktirish faqat SuperAdmin, rahbarning mas'uli yoki rahbarlar ro'yxati olinmagan (403) holatda taklif qilinadi.
+- [`src/stores/leadershipAppeals.ts`](src/stores/leadershipAppeals.ts): `patchAppeal` endi PATCH javobidan foydalanadi va qayta GET qilmaydi, chunki har GET audit jurnaliga "ko'rildi" deb yoziladi. Javob yuborilgach tafsilot faqat fayl yuklangan bo'lsa qayta olinadi.
+- **Yangi:** [`src/styles/leadership-inbox.css`](src/styles/leadership-inbox.css) (`lx-*`, `--dash-*` tokenlar, yorug'/qorong'i). Eski `.lap-*` uslublari tegilmadi, chunki korrupsiya sahifasi ularni ishlatadi.
+- [`src/i18n/messages.ts`](src/i18n/messages.ts): uchala tilga `leadership.flow.*` bloki qo'shildi (kirill avtomatik).
+
+**Sinov:** `npm run build` va `npm run type-check` xatosiz o'tdi. Brauzerda (ishlab turgan dev-server, namunaviy javoblar `XMLHttpRequest` almashtirilib, sinov sessiyasi Pinia'da; keyin `localStorage` tozalandi) quyidagilar tekshirildi:
+- Tab sonlari to'g'ri chiqdi.
+- "Qabul qilish va o'zimga olish" aynan `{"status":"in_review","assigned_to":7}` yubordi, murojaat "Ishda" tabiga o'tgani haqida xabar chiqdi.
+- Javob tasdiqlashdan oldin PATCH ketmadi, keyin `{"response":...}` ketdi va holat "Javob yuborildi" bo'ldi.
+- Yopish va ichki izoh ishladi.
+- Javob berilgan murojaatda vaqt chizig'i to'g'ri chiqdi: hodisalar, ichki izoh, javob va unga biriktirilgan PDF.
+- Anonim murojaatda ogohlantirish chiqdi.
+- HEMIS ma'lumotlari guruhlab ko'rsatildi.
+- Qorong'i va yorug' temada skrinshot bilan ko'rildi.
+
+Haqiqiy backend va haqiqiy mas'ul hisobi bilan jonli sinalmadi.
+
+### 93. Murojaatchi kartasida HEMIS rasmi
+Foydalanuvchi: tafsilotdagi murojaatchi kartasida talaba va HEMIS'dan kelgan xodimning rasmi ham chiqsin.
+
+**Nima o'zgardi:**
+- `loadHemis()` HEMIS qidiruv natijasidagi rasmni saqlaydi: talabada `photoUrl`, xodimda `imageUrl`. Ikkalasi ham backend `image` maydonidan olinadi va to'liq URL bo'ladi.
+- Rasm bo'lsa karta boshida 72px dumaloq rasm chiqadi.
+- Rasm yo'q bo'lsa, yuklanmasa (`@error`) yoki murojaat anonim bo'lsa, avvalgidek harf-avatar ko'rinadi.
+
+**O'zgartirilgan fayllar:**
+- [`src/components/leadership/LeadershipAppealDetail.vue`](src/components/leadership/LeadershipAppealDetail.vue): `hemisPhoto`, `photoFailed`, `applicantPhoto`, `<img class="lx-avatar-photo">`.
+- [`src/styles/leadership-inbox.css`](src/styles/leadership-inbox.css): `.lx-avatar-photo`.
+
+**Sinov:** `npm run build` xatosiz o'tdi. Brauzerda namunaviy javoblar bilan uchta holat tekshirildi: talaba rasmi chiqdi, o'qituvchi rasmi chiqdi, buzuq rasm havolasida harf-avatar ("RT") chiqdi. Sinov sessiyasi tozalandi. Haqiqiy HEMIS rasmlari bilan jonli sinalmadi.
+
+### 94. Shaxs qidiruvi yaxshilandi
+Foydalanuvchi shaxsni qidirishda kamchilik borligini aytdi. Ko'rib chiqishda quyidagi kamchiliklar topildi:
+- Qidiruv faqat ochiq tabda ishlardi. Xodim ismi "Talabalar" tabida qidirilsa "topilmadi" chiqardi va qayta qidirish uchun tab almashtirish kerak edi.
+- Murojaatdagi ismni qo'lda qayta yozish kerak edi.
+- Enter darhol qidirmasdi, faqat 400ms kutardi.
+- `autofocus` dinamik oynada ishlamasdi.
+- Har yangi qidiruvda natijalar o'chib, "qidirilmoqda" yozuvi chiqardi.
+- Natijalar soni va ular qayerdan (baza yoki HEMIS) kelgani ko'rinmasdi.
+
+**Nima o'zgardi:**
+- [`src/components/PersonSearchDrawer.vue`](src/components/PersonSearchDrawer.vue) qayta yozildi:
+  - Talabalar va xodimlar `Promise.allSettled` bilan bir vaqtda qidiriladi.
+  - Har bir tabda natijalar soni ko'rinadi. Joriy tabda natija bo'lmasa, natijasi bor tabga o'zi o'tadi.
+  - Biri xato bersa, ikkinchisining natijasi baribir chiqadi.
+  - Enter darhol qidiradi, matnni yozishda 400ms kutiladi.
+  - Qidiruv maydonida tozalash tugmasi va yuklanish belgisi bor.
+  - Oyna ochilganda maydonga fokus beriladi va matn belgilanadi.
+  - Yangi qidiruv paytida eski natijalar xiralashib ko'rinib turadi.
+  - Natijalar ustida "N ta natija · tizim bazasidan / HEMIS'dan" yozuvi chiqadi.
+  - "HEMIS'dan qidirish" tugmasi faqat talabalarni qayta qidiradi.
+  - Yangi `initialQuery` va `initialTab` proplari qo'shildi.
+- [`LeadershipAppealDetail.vue`](src/components/leadership/LeadershipAppealDetail.vue): murojaatchi kartasiga "Qidirish" tugmasi qo'shildi (`searchPerson` eventi).
+  - HEMIS ID bo'lsa u bo'yicha, bo'lmasa ism bo'yicha qidiradi.
+  - O'qituvchi yoki xodim murojaatida "Xodimlar" tabi, qolganlarida "Talabalar" tabi ochiladi.
+- [`leadership-appeals.vue`](src/views/leadership-appeals.vue): `openPersonSearch()` funksiyasi qo'shildi.
+- [`src/styles/person-search.css`](src/styles/person-search.css): qidiruv maydoni, spinner, tab sonlari, yozuvlar.
+- [`src/styles/leadership-inbox.css`](src/styles/leadership-inbox.css): `.lx-card-head`.
+- [`src/i18n/messages.ts`](src/i18n/messages.ts): uchala tilga `person.placeholder`/`clear`/`startHint`/`studentForbidden`/`sourceLocal`/`sourceHemis`/`resultsCount`/`searchApplicant` qo'shildi, `hint` yangilandi.
+
+**Sinov:** `npm run build` xatosiz o'tdi. Brauzerda namunaviy javoblar bilan tekshirildi:
+- Oyna ochilganda fokus beriladi.
+- "Aliyev" Enter bilan qidirilganda 2 ta so'rov ketdi va "Xodimlar" tabiga o'zi o'tdi.
+- Murojaatchi kartasidagi "Qidirish" `S100` bilan "Talabalar" tabini ochdi va yagona natijani ochiq ko'rsatdi.
+- "HEMIS'dan qidirish" `source=hemis` bilan so'rov yubordi va yozuv "HEMIS'dan" ga o'zgardi.
+- 1 ta belgi yozilganda ogohlantirish chiqdi.
+- Tozalash tugmasi va Esc to'g'ri ishladi.
+- Yorug' va qorong'i temada ko'rildi.
+
+Sinov sessiyasi tozalandi. Haqiqiy backend bilan jonli sinalmadi. `/appeals` sahifasidagi qidiruv tugmasi o'zgarishsiz qoldi, lekin panelning o'zi u yerda ham yangilandi.
+
+### 95. Shaxs qidiruv paneli kengaytirildi, natijalardagi yozuvlarga joy berildi
+Foydalanuvchi: qidiruv maydoni kichik, yozuvlar bir-biriga yopishib ketmoqda.
+
+**Sabab:** panel 460px edi. Natija kartalari header'dagi ixcham qidiruv uchun yozilgan `.app-search-*` uslublaridan foydalanardi: 12.5px shrift, ikki ustunda zich yozuvlar, kartalar orasida chegara yo'q.
+
+**Nima o'zgardi** ([`src/styles/person-search.css`](src/styles/person-search.css)):
+- Panel kengligi `min(760px, 100vw - 24px)`.
+- Har bir natija alohida karta.
+- Avatar 52px, ism 16px. Ism yonidagi "Tizimda ro'yxatdan o'tmagan" belgisi sig'masa keyingi qatorga o'tadi.
+- Ma'lumot guruhlari `auto-fit, minmax(280px, 1fr)` bilan joylashadi. Yorliq ustuni `minmax(110px, 42%)`, shrift 13.5px, qatorlar oralig'i 8px.
+- 640px'dan tor ekranda guruhlar bitta ustunga tushadi, yorliq qiymatning ustida turadi.
+- Barcha qoidalar `.person-drawer-root .person-drawer` ichida yozildi. Shuning uchun header qidiruvi o'zgarmadi. Qorong'i tema qoidalari (`:root[data-theme='dark'] .app-search-*`) bilan specificity teng, lekin bu fayl keyin yuklangani uchun ustun turadi.
+
+**Sinov:** `npm run build` xatosiz o'tdi. Brauzerda to'liq ma'lumotli namunaviy talaba va xodim bilan tekshirildi:
+- Qorong'i temada, 1600px kenglikda panel 760px bo'ldi, to'rtta guruh ikki ustunda chiqdi.
+- Yorug' temada xodim kartasi ko'rildi.
+- 375px kenglikda gorizontal siljish yo'q.
+
+Sinov sessiyasi tozalandi.
+
+### 96. Shaxs qidiruvida natijalar yopilib qolishi tuzatildi
+Foydalanuvchi: natijalarning ba'zi joylari to'liq ko'rinmayapti, yopilib qolmoqda.
+
+**Sabab (95-banddagi xato):** `.person-drawer-body` balandligi cheklangan flex ustun. Natija kartalariga `overflow: hidden` berilgan edi, bu esa flex elementning `min-height: auto` himoyasini o'chiradi. Natija ko'p bo'lganda brauzer kartalarni panelga sig'dirish uchun siqib qo'ygan. Masalan, ochiq karta 554px o'rniga 239px, yopiq kartalar 122px o'rniga 54px bo'lib qolgan, ichidagi yozuvlar kesilgan.
+
+**Tuzatish** ([`src/styles/person-search.css`](src/styles/person-search.css)):
+- Kartalardan `overflow: hidden` olib tashlandi.
+- `.person-drawer-body > *` ga `flex-shrink: 0` qo'shildi. Endi sig'magan natijalar siqilmaydi, ro'yxat skroll bo'ladi.
+- Karta burchaklari summary tugmasining `border-radius` i orqali saqlandi.
+- Ro'yxat ostiga 12px joy qo'shildi, chunki oxirgi "HEMIS'dan qidirish" tugmasi panel chetiga tegib turardi.
+
+**Sinov:** `npm run build` xatosiz o'tdi. Brauzerda 8 ta to'liq ma'lumotli natija bilan (birinchisi ochiq) tekshirildi:
+- Har bir karta balandligi ichidagi kontentga teng chiqdi (554/554, 122/122).
+- Kesilgan element topilmadi.
+- Ro'yxat skroll bo'ladi, pastki tugma to'liq ko'rinadi.
+
+Sinov sessiyasi tozalandi.
+
+---
+
 ## Qoida
 Bundan keyingi har bir o'zgarishda ushbu faylga yangi sana ostida: nima qilingani, sababi va o'zgartirilgan fayllar ro'yxati qo'shiladi.

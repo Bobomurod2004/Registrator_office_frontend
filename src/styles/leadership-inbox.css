@@ -1,0 +1,1148 @@
+/* Rahbariyat murojaatlari — "Kelib tushgan murojaatlar" va tafsilot (lx-*).
+ * Ranglar --dash-* tokenlaridan; ochiq fonlar rgba bo'lgani uchun qorong'i temada ham ishlaydi.
+ * Eski .lap-* klasslari korrupsiya sahifasida ishlatiladi, ular tegilmagan. */
+
+.lx-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.lx-muted {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dash-text-secondary);
+}
+
+.lx-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+/* ---------- Kelib tushgan murojaatlar ---------- */
+
+.lx-inbox {
+  flex: 1 1 340px;
+  max-width: 420px;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--dash-surface);
+  border: 1px solid var(--dash-border-soft);
+  border-radius: 16px;
+}
+
+@media (max-width: 900px) {
+  .lx-inbox {
+    max-width: none;
+  }
+}
+
+.lx-inbox-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--dash-text-primary);
+}
+
+.lx-status-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--dash-surface-soft);
+  border: 1px solid var(--dash-border-soft);
+}
+
+.lx-status-tab {
+  min-height: 60px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--dash-text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.lx-status-tab:hover {
+  background: rgba(47, 109, 255, 0.06);
+}
+
+.lx-status-tab.is-active {
+  background: var(--dash-surface);
+  color: var(--dash-text-primary);
+  box-shadow: 0 1px 3px rgba(15, 31, 61, 0.14);
+}
+
+.lx-status-count {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.lx-status-tab.is-active .lx-status-count {
+  color: var(--dash-blue);
+}
+
+.lx-status-tab.is-hot .lx-status-count {
+  color: var(--dash-orange);
+}
+
+.lx-status-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.lx-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lx-search {
+  flex: 1 1 180px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--dash-border);
+  border-radius: 10px;
+  background: var(--dash-surface);
+  color: var(--dash-text-secondary);
+}
+
+.lx-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--dash-text-primary);
+}
+
+.lx-search:focus-within {
+  border-color: var(--dash-blue);
+}
+
+.lx-select {
+  flex: 1 1 140px;
+  display: flex;
+}
+
+.lx-select-wide {
+  flex: 1 1 100%;
+}
+
+.lx-select select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--dash-border);
+  border-radius: 10px;
+  background: var(--dash-surface);
+  color: var(--dash-text-primary);
+  font: inherit;
+  font-size: 14px;
+}
+
+.lx-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 14px;
+  color: var(--dash-text-primary);
+  cursor: pointer;
+}
+
+.lx-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--dash-blue);
+}
+
+.lx-moved {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--dash-green);
+  background: rgba(23, 184, 120, 0.1);
+}
+
+.lx-empty {
+  margin: 0;
+  padding: 28px 16px;
+  border: 1px dashed var(--dash-border);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dash-text-secondary);
+}
+
+.lx-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100vh - 360px);
+  min-height: 240px;
+  overflow-y: auto;
+  padding: 3px;
+  margin: -3px;
+}
+
+@media (max-width: 900px) {
+  .lx-rows {
+    max-height: none;
+  }
+}
+
+.lx-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--dash-border-soft);
+  border-radius: 12px;
+  background: var(--dash-surface);
+  color: var(--dash-text-primary);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.lx-row:hover {
+  border-color: var(--dash-border);
+}
+
+.lx-row.is-selected {
+  border-color: var(--dash-blue);
+  background: rgba(47, 109, 255, 0.05);
+  box-shadow: 0 0 0 3px rgba(47, 109, 255, 0.15);
+}
+
+.lx-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dash-blue);
+  background: rgba(47, 109, 255, 0.12);
+}
+
+.lx-avatar.is-anon {
+  color: var(--dash-text-secondary);
+  background: var(--dash-surface-soft);
+  border: 1px solid var(--dash-border-soft);
+}
+
+.lx-avatar-lg {
+  width: 44px;
+  height: 44px;
+  font-size: 14px;
+}
+
+/* Murojaatchining HEMIS rasmi */
+.lx-avatar-photo {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  background: var(--dash-surface-soft);
+  border: 2px solid var(--dash-border-soft);
+  box-shadow: 0 2px 8px rgba(15, 30, 60, 0.12);
+}
+
+.lx-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lx-row-top {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.lx-row-subject {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.lx-row.is-new .lx-row-subject {
+  font-weight: 700;
+}
+
+.lx-row-time {
+  flex: none;
+  font-size: 12px;
+  color: var(--dash-text-secondary);
+}
+
+.lx-row-who {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--dash-text-primary);
+  opacity: 0.85;
+}
+
+.lx-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--dash-text-secondary);
+}
+
+.lx-row-files {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.lx-row-assignee {
+  color: var(--dash-text-primary);
+}
+
+.lx-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ---------- Tafsilot ---------- */
+
+.lx-detail-pane {
+  flex: 999 1 600px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 24px;
+  background: var(--dash-surface);
+  border: 1px solid var(--dash-border-soft);
+  border-radius: 16px;
+}
+
+.lx-select-prompt {
+  margin: 0;
+  padding: 48px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--dash-text-secondary);
+}
+
+.lx-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: var(--dash-text-primary);
+}
+
+.lx-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lx-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.lx-code {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dash-text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.lx-status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lx-status.is-new {
+  color: #8a4f00;
+  background: #fff1dc;
+}
+
+.lx-status.is-in_review {
+  color: #1f4fc7;
+  background: #e7efff;
+}
+
+.lx-status.is-answered {
+  color: #0b6e45;
+  background: #e3f6ee;
+}
+
+.lx-status.is-closed,
+.lx-status.is-rejected {
+  color: #4d5d78;
+  background: #eef1f6;
+}
+
+.lx-head-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.lx-head-sub {
+  font-size: 14px;
+  color: var(--dash-text-secondary);
+}
+
+.lx-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lx-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lx-step-bar {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--dash-border-soft);
+}
+
+.lx-step-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dash-text-secondary);
+}
+
+.lx-step-dot {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--dash-surface-soft);
+  border: 1px solid var(--dash-border-soft);
+}
+
+.lx-step.is-done .lx-step-bar,
+.lx-step.is-done .lx-step-dot {
+  background: var(--dash-green);
+  border-color: var(--dash-green);
+  color: #fff;
+}
+
+.lx-step.is-current .lx-step-bar,
+.lx-step.is-current .lx-step-dot {
+  background: var(--dash-blue);
+  border-color: var(--dash-blue);
+  color: #fff;
+}
+
+.lx-step.is-current .lx-step-dot {
+  box-shadow: 0 0 0 4px rgba(47, 109, 255, 0.18);
+}
+
+.lx-step.is-done .lx-step-label,
+.lx-step.is-current .lx-step-label {
+  color: var(--dash-text-primary);
+}
+
+.lx-step.is-current .lx-step-label {
+  font-weight: 700;
+}
+
+.lx-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid;
+}
+
+.lx-next.is-new {
+  background: rgba(240, 144, 10, 0.08);
+  border-color: rgba(240, 144, 10, 0.35);
+}
+
+.lx-next.is-review {
+  background: rgba(47, 109, 255, 0.06);
+  border-color: rgba(47, 109, 255, 0.3);
+}
+
+.lx-next.is-answered {
+  background: rgba(23, 184, 120, 0.08);
+  border-color: rgba(23, 184, 120, 0.35);
+}
+
+.lx-next.is-closed {
+  background: var(--dash-surface-soft);
+  border-color: var(--dash-border-soft);
+}
+
+.lx-next-text {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lx-next-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lx-next.is-new .lx-next-kicker {
+  color: var(--dash-orange);
+}
+
+.lx-next.is-review .lx-next-kicker {
+  color: var(--dash-blue);
+}
+
+.lx-next.is-answered .lx-next-kicker {
+  color: var(--dash-green);
+}
+
+.lx-next.is-closed .lx-next-kicker {
+  color: var(--dash-text-secondary);
+}
+
+.lx-next-title {
+  font-size: 16px;
+}
+
+.lx-next-body {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--dash-text-secondary);
+}
+
+.lx-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lx-picker {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--dash-border-soft);
+}
+
+.lx-picker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lx-picker-item {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--dash-border);
+  background: var(--dash-surface);
+  color: var(--dash-text-primary);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.lx-picker-item.is-current {
+  border-color: var(--dash-blue);
+  color: var(--dash-blue);
+  font-weight: 600;
+}
+
+/* Tugmalar */
+.lx-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.lx-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lx-btn-sm {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.lx-btn-primary {
+  background: #2a5fe0;
+  color: #fff;
+}
+
+.lx-btn-primary:not(:disabled):hover {
+  background: #1f4fc7;
+}
+
+.lx-btn-success {
+  background: #0b7a4c;
+  color: #fff;
+}
+
+.lx-btn-note {
+  background: #8a4f00;
+  color: #fff;
+}
+
+.lx-btn-ghost {
+  background: var(--dash-surface);
+  border-color: var(--dash-border);
+  color: var(--dash-text-primary);
+}
+
+.lx-btn-soft {
+  background: rgba(47, 109, 255, 0.1);
+  color: var(--dash-blue);
+}
+
+.lx-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.lx-conversation {
+  flex: 999 1 400px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lx-section-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dash-text-secondary);
+}
+
+.lx-tl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lx-tl.is-in {
+  align-items: stretch;
+}
+
+.lx-tl.is-out,
+.lx-tl.is-note {
+  align-items: flex-end;
+}
+
+.lx-tl.is-event {
+  align-items: center;
+}
+
+.lx-event {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--dash-text-secondary);
+  background: var(--dash-surface-soft);
+  border: 1px solid var(--dash-border-soft);
+}
+
+.lx-bubble-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--dash-text-secondary);
+}
+
+.lx-bubble-meta strong {
+  font-weight: 600;
+  color: var(--dash-text-primary);
+}
+
+.lx-note-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--dash-orange);
+}
+
+.lx-bubble {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 88%;
+  padding: 14px 16px;
+  border-radius: 14px 4px 14px 14px;
+  border: 1px solid transparent;
+}
+
+.lx-tl.is-in .lx-bubble {
+  max-width: 100%;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: var(--dash-surface);
+  border-color: var(--dash-border);
+  box-shadow: 0 1px 2px rgba(15, 31, 61, 0.06);
+}
+
+.lx-tl.is-out .lx-bubble {
+  background: rgba(47, 109, 255, 0.1);
+}
+
+.lx-tl.is-note .lx-bubble {
+  background: rgba(240, 144, 10, 0.1);
+  border-color: rgba(240, 144, 10, 0.3);
+}
+
+.lx-bubble-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dash-blue);
+}
+
+.lx-bubble-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--dash-text-primary);
+}
+
+.lx-tl.is-in .lx-bubble-text {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.lx-files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lx-tl.is-out .lx-files {
+  justify-content: flex-end;
+}
+
+.lx-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--dash-border-soft);
+  border-radius: 10px;
+  background: var(--dash-surface);
+  min-width: 0;
+}
+
+.lx-file-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--dash-blue);
+  background: rgba(47, 109, 255, 0.1);
+}
+
+.lx-file-icon.is-pdf {
+  color: var(--dash-red);
+  background: rgba(224, 64, 90, 0.1);
+}
+
+.lx-file-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lx-file-name {
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Javob/izoh oynasi */
+.lx-composer {
+  margin-top: 6px;
+  overflow: hidden;
+  border: 1px solid var(--dash-border);
+  border-radius: 14px;
+  background: var(--dash-surface);
+  scroll-margin: 24px;
+}
+
+.lx-composer.is-note {
+  border-color: rgba(240, 144, 10, 0.4);
+}
+
+.lx-composer-closed {
+  margin: 0;
+  padding: 16px;
+  font-size: 14px;
+  color: var(--dash-text-secondary);
+}
+
+.lx-composer-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--dash-border-soft);
+}
+
+.lx-composer-tabs button {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dash-text-secondary);
+  cursor: pointer;
+}
+
+.lx-composer-tabs button.is-active {
+  color: var(--dash-blue);
+  box-shadow: inset 0 -2px 0 var(--dash-blue);
+}
+
+.lx-composer.is-note .lx-composer-tabs button.is-active {
+  color: var(--dash-orange);
+  box-shadow: inset 0 -2px 0 var(--dash-orange);
+}
+
+.lx-composer-body,
+.lx-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.lx-composer.is-note .lx-composer-body {
+  background: rgba(240, 144, 10, 0.04);
+}
+
+.lx-composer-hint {
+  font-size: 13px;
+  color: var(--dash-text-secondary);
+}
+
+.lx-composer.is-note .lx-composer-hint {
+  color: var(--dash-orange);
+}
+
+.lx-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 104px;
+  padding: 12px;
+  border: 1px solid var(--dash-border);
+  border-radius: 10px;
+  background: var(--dash-surface);
+  color: var(--dash-text-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.lx-textarea:focus {
+  outline: 2px solid rgba(47, 109, 255, 0.35);
+  border-color: var(--dash-blue);
+}
+
+.lx-hidden-input {
+  display: none;
+}
+
+.lx-pending {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lx-pending li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 8px;
+  background: var(--dash-surface-soft);
+  border: 1px solid var(--dash-border-soft);
+  font-size: 13px;
+}
+
+.lx-pending-remove {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dash-text-secondary);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.lx-composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.lx-confirm {
+  background: rgba(47, 109, 255, 0.04);
+}
+
+.lx-bot-preview {
+  align-self: flex-start;
+  max-width: 90%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 4px 14px 14px 14px;
+  border: 1px solid var(--dash-border);
+  background: var(--dash-surface);
+}
+
+.lx-bot-head {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dash-blue);
+}
+
+/* O'ng ustun */
+.lx-side {
+  flex: 1 1 260px;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .lx-side {
+    max-width: none;
+  }
+}
+
+.lx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--dash-border-soft);
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+.lx-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lx-text-warn {
+  color: var(--dash-red);
+}
+
+.lx-person {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.lx-person-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lx-person-text strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.lx-anon {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--dash-text-primary);
+  background: rgba(240, 144, 10, 0.1);
+}
+
+.lx-kv-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--dash-border-soft);
+}
+
+.lx-kv-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dash-blue);
+}
+
+.lx-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lx-kv-label {
+  flex: none;
+  max-width: 45%;
+  color: var(--dash-text-secondary);
+}
+
+.lx-kv-value {
+  min-width: 0;
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Qorong'i tema: holat belgilari */
+:root[data-theme='dark'] .lx-status.is-new {
+  color: #ffc46b;
+  background: rgba(255, 157, 0, 0.16);
+}
+
+:root[data-theme='dark'] .lx-status.is-in_review {
+  color: #8cc3ff;
+  background: rgba(22, 140, 255, 0.18);
+}
+
+:root[data-theme='dark'] .lx-status.is-answered {
+  color: #6be8b0;
+  background: rgba(23, 216, 120, 0.16);
+}
+
+:root[data-theme='dark'] .lx-status.is-closed,
+:root[data-theme='dark'] .lx-status.is-rejected {
+  color: #a4b2cb;
+  background: rgba(164, 178, 203, 0.14);
+}
+
+/* Kartaning sarlavha qatori: yorliq + kichik amal tugmasi */
+.lx-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.lx-card-head .lx-section-label {
+  margin-bottom: 0;
+}

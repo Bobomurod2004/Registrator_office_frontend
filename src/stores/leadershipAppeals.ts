@@ -361,10 +361,13 @@ export const useLeadershipAppealsStore = defineStore('leadershipAppeals', () => 
     return normalizeDetail(data)
   }
 
-  /** Holat, mas'ul yoki javob o'zgartiriladi; so'ng tafsilot qayta yuklanadi va ro'yxat yangilanadi. */
+  /**
+   * Holat, mas'ul yoki javob o'zgartiriladi. Backend PATCH javobida to'liq tafsilotni
+   * qaytaradi — qayta GET qilinmaydi (har GET audit jurnaliga "ko'rildi" deb yoziladi).
+   */
   async function patchAppeal(id: number, payload: AppealPatch): Promise<AppealDetail> {
-    await http.patch(`/api/v1/appeals/${id}/`, payload)
-    const detail = await fetchAppeal(id)
+    const { data } = await http.patch(`/api/v1/appeals/${id}/`, payload)
+    const detail = data && typeof data === 'object' && 'id' in data ? normalizeDetail(data) : await fetchAppeal(id)
     const index = items.value.findIndex((x) => x.id === id)
     if (index >= 0) items.value[index] = detail
     return detail
